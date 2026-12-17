@@ -1,0 +1,18 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "com.sellonllm/ai-visibility",
+  "title": "SellOnLLM AI Visibility & AEO",
+  "description": "AI visibility on ChatGPT, Perplexity, Gemini & Claude: AEO scans, brand checks and an AEO agent.",
+  "version": "3.0.0",
+  "websiteUrl": "https://www.sellonllm.com/ai-visibility-mcp-claude.html",
+  "repository": {
+    "url": "https://github.com/vipulawl/mcp-ai-visibility",
+    "source": "github"
+  },
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://www.sellonllm.com/api/mcp-ai-visibility"
+    }
+  ]
+}

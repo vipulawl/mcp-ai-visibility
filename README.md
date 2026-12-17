@@ -1,10 +1,15 @@
-# SellOnLLM AI Visibility MCP for Claude
+# SellOnLLM AI Visibility & AEO MCP
 
-**Hosted [Model Context Protocol](https://modelcontextprotocol.io) (MCP) server** — connect **AEO site crawls** and **optional Perplexity Sonar citation checks** to [Claude](https://claude.ai) without self-hosting. The service runs on **[SellOnLLM](https://www.sellonllm.com)**; you add one custom connector URL and sign in with Google.
+**Hosted [Model Context Protocol](https://modelcontextprotocol.io) (MCP) server**: does ChatGPT, Perplexity, Gemini, Claude or Google AI recommend your brand, and what should you fix? Works in Claude, ChatGPT, Cursor, VS Code and Claude Code, with nothing to install: add one URL.
+
+- **Free:** AEO scorecards for any page or site, and one-off visibility checks of your buyers' questions (named or not, rank, who is named instead) on your own AI API keys.
+- **AEO agent plan** ($10/month, 3-day free trial): your agent in chat. Weekly tracking with history, what changed and why, what competitors changed and whether it moved their AI visibility, drafted fixes you approve in chat, and AI-referred traffic per page from Google Analytics. Runs on SellOnLLM's keys.
+
+Listed on the [official MCP Registry](https://registry.modelcontextprotocol.io/v0/servers?search=com.sellonllm) as `com.sellonllm/ai-visibility` (see [`server.json`](server.json)) and on [Glama](https://glama.ai/mcp/connectors/com.sellonllm/ai-visibility).
 
 | What you paste in Claude | `https://www.sellonllm.com/api/mcp-ai-visibility` |
 |--------------------------|--------------------------------------------------|
-| Setup, Perplexity BYOK   | [AI Visibility MCP for Claude](https://www.sellonllm.com/ai-visibility-mcp-claude.html) |
+| Setup and API keys       | [AI Visibility MCP for Claude](https://www.sellonllm.com/ai-visibility-mcp-claude.html) |
 | GA4 + Search Console MCP (separate product) | [mcp-ga-gsc-seo](https://github.com/vipulawl/mcp-ga-gsc-seo) · [GA + GSC MCP page](https://www.sellonllm.com/google-analytics-mcp-claude.html) |
 
 This repository is the **public documentation and community surface** for the **hosted** AI visibility MCP. Source code for SellOnLLM's backend is not required to use the connector.
@@ -146,13 +151,31 @@ More copy/paste blocks: [`docs/PROMPTS.md`](docs/PROMPTS.md).
 
 ## Tools reference
 
+### Free (no sign-in needed for scans; visibility checks use your own API keys)
+
 | Tool | Purpose |
 |------|---------|
-| `analyze_website_aeo` | Crawl public pages (hosted cap), score AEO / citability signals |
-| `check_ai_visibility` | One query + one URL → citation-style visibility (Perplexity) |
-| `discover_ranking_prompts` | Prompts from site content + visibility checks (rate-limited) |
-| `get_visibility_report` | Combined report (custom and/or auto prompts; caps) |
-| `compare_competitor_visibility` | Same prompts across your URL and competitors (caps: **3** queries, **2** competitor URLs server-side) |
+| `scan_page_aeo` | AEO scorecard for one URL: score, grade, 20 checks (crawlers, schema, llms.txt, FAQ, meta, citability) |
+| `analyze_website_aeo` | Crawl up to 10 pages and score AEO signals, with fixes |
+| `list_engines` | Which AI platforms your keys enable |
+| `check_ai_visibility` | 1-5 buyer questions on ChatGPT, Perplexity, Gemini, Claude, Google AI Mode: named, rank, cited, who instead |
+| `discover_ranking_prompts` | Build buyer questions from your site, then check them |
+| `compare_competitor_visibility` | You vs up to 3 competitors on the same questions |
+| `get_visibility_report` | Check given questions, or discover them first |
+
+### AEO agent plan (sign in with Google; 3-day free trial)
+
+| Tool | Purpose |
+|------|---------|
+| `agent_status` | This week's mention / link rate per engine, trend, top competitors, fixes waiting |
+| `what_changed` | Answers won or lost, regressions on your site, competitor and cited-page changes, with explanations |
+| `list_tracking` / `update_tracking` | The questions and competitors your agent tracks; add or remove them |
+| `prompt_history` | One question week by week, per engine, and who AI named instead |
+| `competitor_report` | Who AI names instead of you, per question, and the pages it cites |
+| `competitor_changes` | What competitors changed on their sites and their AI visibility in the 4 weeks after |
+| `list_fixes` / `review_fix` | Drafted fixes with ready-to-use content; mark applied or dismiss with a reason |
+| `recheck_my_pages` / `run_check_now` | Re-read your pages after a change, or run the agent now (once a day) |
+| `ai_traffic_pages` / `traffic_prompts` | AI-referred visits per page from GA4, and questions to track from your real traffic |
 
 Narrative detail and limits: [`docs/TOOLS.md`](docs/TOOLS.md).
 
