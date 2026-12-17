@@ -1,0 +1,954 @@
+{
+  "author": "SellOnLLM",
+  "authorUrl": "https://www.sellonllm.com",
+  "cloudEndpoint": "https://www.sellonllm.com/api/mcp-ai-visibility",
+  "description": "Does ChatGPT, Perplexity, Gemini, Claude or Google AI recommend your brand? Free AEO scans and AI visibility checks, plus a weekly AEO agent: what changed and why, competitor changes and their impact, fixes to approve in chat, and AI traffic from Google Analytics.",
+  "homepage": "https://www.sellonllm.com/ai-visibility-mcp-claude.html",
+  "identifier": "vipulawl-mcp-ai-visibility",
+  "name": "SellOnLLM AI Visibility & AEO",
+  "prompts": [
+    {
+      "name": "quick_aeo_scan",
+      "title": "Quick AEO scan",
+      "description": "SellOnLLM scorecard for one URL: grade, categories, and the first fixes.",
+      "arguments": []
+    },
+    {
+      "name": "aeo_site_audit",
+      "title": "AEO site audit",
+      "description": "Crawl a URL and return the AEO scorecard (schema, FAQ, depth, trust signals).",
+      "arguments": []
+    },
+    {
+      "name": "ai_visibility_pulse",
+      "title": "AI visibility pulse",
+      "description": "Quick visibility check for 2\u20133 prompts vs my domain.",
+      "arguments": []
+    },
+    {
+      "name": "research_first_visibility",
+      "title": "Research-first visibility check",
+      "description": "Research-first workflow: infer offerings, audience, and competitors, then run realistic visibility prompts.",
+      "arguments": []
+    }
+  ],
+  "resources": [
+    {
+      "name": "SellOnLLM AEO scorecard",
+      "uri": "ui://sellonllm/aeo-scan.html",
+      "description": "Branded scorecard for scan_page_aeo. Links back to sellonllm.com.",
+      "mimeType": "text/html;profile=mcp-app"
+    }
+  ],
+  "tools": [
+    {
+      "name": "scan_page_aeo",
+      "title": "SellOnLLM AEO scan",
+      "description": "SellOnLLM quick AEO scan for one public URL. Returns a 0\u2013100 score, letter grade, five weighted categories, and 20 checks (crawler access, indexability, schema, llms.txt, FAQ, meta, citability). Renders a branded scorecard with links to https://www.sellonllm.com. Does not execute JavaScript. No search key required.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "Public page to scan, e.g. https://example.com"
+          }
+        },
+        "required": [
+          "url"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "score": {
+            "type": "integer"
+          },
+          "grade": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          },
+          "brand": {
+            "type": "string"
+          },
+          "site": {
+            "type": "string"
+          }
+        }
+      },
+      "annotations": {
+        "title": "SellOnLLM AEO scan",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": true
+      },
+      "_meta": {
+        "ui": {
+          "resourceUri": "ui://sellonllm/aeo-scan.html"
+        },
+        "openai/outputTemplate": "ui://sellonllm/aeo-scan.html",
+        "openai/toolInvocation/invoking": "Scanning this page with SellOnLLM\u2026",
+        "openai/toolInvocation/invoked": "SellOnLLM AEO scorecard ready.",
+        "securitySchemes": [
+          {
+            "type": "noauth"
+          },
+          {
+            "type": "oauth2",
+            "scopes": [
+              "mcp.read"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "analyze_website_aeo",
+      "title": "SellOnLLM AEO site audit",
+      "description": "Crawl a public website (up to 10 pages) and score it for AEO (Answer Engine Optimization): structured data, FAQ content, clarity, E-E-A-T, citations, depth, meta tags, internal links. Returns a markdown report with scores and fixes.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "https://example.com"
+          },
+          "max_pages": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10,
+            "default": 5,
+            "description": "Pages to crawl (hosted cap 10)"
+          }
+        },
+        "required": [
+          "url"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "SellOnLLM AEO site audit",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": true
+      },
+      "_meta": {
+        "securitySchemes": [
+          {
+            "type": "noauth"
+          },
+          {
+            "type": "oauth2",
+            "scopes": [
+              "mcp.read"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "list_engines",
+      "title": "AI engines enabled",
+      "description": "List the AI platforms (ChatGPT, Perplexity, Gemini, Claude, Google AI Mode) the visibility tools can check with the keys provided in headers or saved on the SellOnLLM account, and how to add missing ones.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "AI engines enabled",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "_meta": {
+        "securitySchemes": [
+          {
+            "type": "noauth"
+          },
+          {
+            "type": "oauth2",
+            "scopes": [
+              "mcp.read"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "check_ai_visibility",
+      "title": "Check AI visibility",
+      "description": "Ask 1-5 buyer questions on every AI platform the user has a key for and report, per platform, whether the site is named (with its rank among recommended brands), cited as a source, and which brands are recommended instead. Optional competitors are tracked in the same answers. Uses the user's own API keys.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "Site under test, e.g. https://example.com"
+          },
+          "queries": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "maxItems": 5,
+            "description": "Questions a buyer would ask an AI assistant, e.g. \"best CRM for small agencies\""
+          },
+          "competitors": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 3,
+            "description": "Optional competitor domains or brand names to track in the same answers"
+          },
+          "engines": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "chatgpt",
+                "perplexity",
+                "gemini",
+                "claude",
+                "google_ai_mode"
+              ]
+            },
+            "description": "Optional subset of platforms. Default: every platform with a key."
+          },
+          "country": {
+            "type": "string",
+            "description": "Optional ISO country code for localized answers, e.g. \"US\", \"GB\""
+          },
+          "brand_name": {
+            "type": "string",
+            "description": "Optional brand name if it differs from the domain (e.g. \"Allbirds\" for allbirds.com)"
+          }
+        },
+        "required": [
+          "url",
+          "queries"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Check AI visibility",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": true
+      },
+      "_meta": {
+        "securitySchemes": [
+          {
+            "type": "noauth"
+          },
+          {
+            "type": "oauth2",
+            "scopes": [
+              "mcp.read"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "discover_ranking_prompts",
+      "title": "Discover buyer questions",
+      "description": "Crawl the site, build realistic buyer questions (use cases, pricing, alternatives, comparisons; plus any seed_prompts), then check each on every AI platform the user has a key for. Returns where the brand is named or cited versus missed, per platform. Uses the user's own API keys.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string"
+          },
+          "industry": {
+            "type": "string",
+            "description": "Optional niche hint (e.g. SaaS, ecommerce)"
+          },
+          "offerings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Optional core products or services, for more realistic questions"
+          },
+          "audience": {
+            "type": "string",
+            "description": "Optional target buyer, e.g. \"small business owners\""
+          },
+          "geo": {
+            "type": "string",
+            "description": "Optional location hint for local-intent questions"
+          },
+          "competitors": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 3,
+            "description": "Optional competitor domains or names, tracked in the answers and used in comparison questions"
+          },
+          "seed_prompts": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Optional exact questions to test first"
+          },
+          "max_prompts": {
+            "type": "integer",
+            "minimum": 3,
+            "maximum": 8,
+            "default": 6,
+            "description": "Questions to test (max 8)"
+          },
+          "engines": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "chatgpt",
+                "perplexity",
+                "gemini",
+                "claude",
+                "google_ai_mode"
+              ]
+            },
+            "description": "Optional subset of platforms. Default: every platform with a key."
+          },
+          "country": {
+            "type": "string",
+            "description": "Optional ISO country code for localized answers, e.g. \"US\", \"GB\""
+          },
+          "brand_name": {
+            "type": "string",
+            "description": "Optional brand name if it differs from the domain (e.g. \"Allbirds\" for allbirds.com)"
+          }
+        },
+        "required": [
+          "url"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Discover buyer questions",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": true
+      },
+      "_meta": {
+        "securitySchemes": [
+          {
+            "type": "noauth"
+          },
+          {
+            "type": "oauth2",
+            "scopes": [
+              "mcp.read"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "compare_competitor_visibility",
+      "title": "Compare with competitors",
+      "description": "Compare the site against up to 3 competitors on the same buyer questions across every AI platform the user has a key for: how often each is named and cited. Uses the user's own API keys.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "your_url": {
+            "type": "string"
+          },
+          "competitor_urls": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "maxItems": 3,
+            "description": "Competitor domains or brand names"
+          },
+          "queries": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "maxItems": 5
+          },
+          "engines": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "chatgpt",
+                "perplexity",
+                "gemini",
+                "claude",
+                "google_ai_mode"
+              ]
+            },
+            "description": "Optional subset of platforms. Default: every platform with a key."
+          },
+          "country": {
+            "type": "string",
+            "description": "Optional ISO country code for localized answers, e.g. \"US\", \"GB\""
+          },
+          "brand_name": {
+            "type": "string",
+            "description": "Optional brand name if it differs from the domain (e.g. \"Allbirds\" for allbirds.com)"
+          }
+        },
+        "required": [
+          "your_url",
+          "competitor_urls",
+          "queries"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Compare with competitors",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": true
+      },
+      "_meta": {
+        "securitySchemes": [
+          {
+            "type": "noauth"
+          },
+          {
+            "type": "oauth2",
+            "scopes": [
+              "mcp.read"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "get_visibility_report",
+      "title": "AI visibility report",
+      "description": "Visibility report for a site: checks the given queries, or builds buyer questions from the site when none are given (same as discover_ranking_prompts). Uses the user's own API keys.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string"
+          },
+          "queries": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Optional questions to test"
+          },
+          "auto_generate": {
+            "type": "boolean",
+            "default": true,
+            "description": "Also build questions from the site"
+          },
+          "engines": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "chatgpt",
+                "perplexity",
+                "gemini",
+                "claude",
+                "google_ai_mode"
+              ]
+            },
+            "description": "Optional subset of platforms. Default: every platform with a key."
+          },
+          "country": {
+            "type": "string",
+            "description": "Optional ISO country code for localized answers, e.g. \"US\", \"GB\""
+          },
+          "brand_name": {
+            "type": "string",
+            "description": "Optional brand name if it differs from the domain (e.g. \"Allbirds\" for allbirds.com)"
+          }
+        },
+        "required": [
+          "url"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "AI visibility report",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": true
+      },
+      "_meta": {
+        "securitySchemes": [
+          {
+            "type": "noauth"
+          },
+          {
+            "type": "oauth2",
+            "scopes": [
+              "mcp.read"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "agent_status",
+      "title": "AEO agent: this week",
+      "description": "AEO agent (paid): how often AI assistants name and link the user's site this week, per engine (ChatGPT, Perplexity, Gemini, Claude, Google AI), the trend over recent weeks, top competitors, and how many fixes are waiting. Use for \"how is my AI visibility?\".",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "AEO agent: this week",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "_meta": {
+        "securitySchemes": [
+          {
+            "type": "oauth2",
+            "scopes": [
+              "mcp.read"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "what_changed",
+      "title": "AEO agent: what changed",
+      "description": "AEO agent (paid): what changed recently and why: mentions or links won or lost in AI answers, regressions on the user's site, competitors' new or changed pages, changes on pages AI cites, and the agent's explanations.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "days": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 60,
+            "default": 14
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "AEO agent: what changed",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "_meta": {
+        "securitySchemes": [
+          {
+            "type": "oauth2",
+            "scopes": [
+              "mcp.read"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "list_tracking",
+      "title": "AEO agent: tracked questions",
+      "description": "AEO agent (paid): the buyer questions and competitors the agent tracks every week.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "AEO agent: tracked questions",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "_meta": {
+        "securitySchemes": [
+          {
+            "type": "oauth2",
+            "scopes": [
+              "mcp.read"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "update_tracking",
+      "title": "AEO agent: change tracked questions",
+      "description": "AEO agent (paid): add or remove tracked buyer questions (max 8) and competitors (max 4). Confirm with the user before removing.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "add_questions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "remove_questions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "add_competitors": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Domains, e.g. rival.com"
+          },
+          "remove_competitors": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "AEO agent: change tracked questions",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "_meta": {
+        "securitySchemes": [
+          {
+            "type": "oauth2",
+            "scopes": [
+              "mcp.read"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "prompt_history",
+      "title": "AEO agent: question history",
+      "description": "AEO agent (paid): week-by-week results for one tracked question: named or not, position and link per engine, and which brands AI named instead.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "question": {
+            "type": "string",
+            "description": "The tracked question or part of it"
+          }
+        },
+        "required": [
+          "question"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "AEO agent: question history",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "_meta": {
+        "securitySchemes": [
+          {
+            "type": "oauth2",
+            "scopes": [
+              "mcp.read"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "competitor_report",
+      "title": "AEO agent: who beats you",
+      "description": "AEO agent (paid): which competitors AI names and links instead of the user, per question, and which pages AI cites most.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "AEO agent: who beats you",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "_meta": {
+        "securitySchemes": [
+          {
+            "type": "oauth2",
+            "scopes": [
+              "mcp.read"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "competitor_changes",
+      "title": "AEO agent: competitor changes and impact",
+      "description": "AEO agent (paid): what competitors changed on their sites (new pages, FAQs, schema, content) in the last 90 days and whether their AI visibility rose in the 4 weeks after each change, the most likely cause, and the user's matching open fixes. Correlation, not proof.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "competitor": {
+            "type": "string",
+            "description": "Optional: one competitor domain"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "AEO agent: competitor changes and impact",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "_meta": {
+        "securitySchemes": [
+          {
+            "type": "oauth2",
+            "scopes": [
+              "mcp.read"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "list_fixes",
+      "title": "AEO agent: fixes",
+      "description": "AEO agent (paid): fixes the agent drafted, with ready-to-use content (FAQ, schema, copy, page draft), the page, the reason and the questions it targets. Default: waiting for review.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "proposed",
+              "applied",
+              "dismissed",
+              "all"
+            ],
+            "default": "proposed"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "AEO agent: fixes",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "_meta": {
+        "securitySchemes": [
+          {
+            "type": "oauth2",
+            "scopes": [
+              "mcp.read"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "review_fix",
+      "title": "AEO agent: review a fix",
+      "description": "AEO agent (paid): mark a fix \"applied\" (published on the site; the agent then measures its effect), \"dismissed\" (with a reason: have_it, not_relevant, bad_advice, not_now; the agent learns from it) or \"reopen\".",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "applied",
+              "dismissed",
+              "reopen"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "have_it",
+              "not_relevant",
+              "bad_advice",
+              "not_now"
+            ]
+          },
+          "note": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "action"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "AEO agent: review a fix",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "_meta": {
+        "securitySchemes": [
+          {
+            "type": "oauth2",
+            "scopes": [
+              "mcp.read"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "recheck_my_pages",
+      "title": "AEO agent: re-read my pages",
+      "description": "AEO agent (paid): re-read the user's pages and the pages AI cites now (e.g. right after publishing a fix) and return the updated comparison. At most every 10 minutes.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "AEO agent: re-read my pages",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "_meta": {
+        "securitySchemes": [
+          {
+            "type": "oauth2",
+            "scopes": [
+              "mcp.read"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "run_check_now",
+      "title": "AEO agent: run now",
+      "description": "AEO agent (paid): run the agent now instead of waiting for its schedule: re-read pages and competitors and re-check tracked questions. Once a day.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "AEO agent: run now",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "_meta": {
+        "securitySchemes": [
+          {
+            "type": "oauth2",
+            "scopes": [
+              "mcp.read"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "ai_traffic_pages",
+      "title": "AEO agent: AI traffic by page",
+      "description": "AEO agent (paid, needs Google Analytics connected): from the user's GA4, which pages get visits from AI assistants (by platform) vs top pages with none, and whether the agent's tracked AI answers link those pages.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "days": {
+            "type": "integer",
+            "minimum": 7,
+            "maximum": 90,
+            "default": 28
+          },
+          "property_id": {
+            "type": "string",
+            "description": "Optional GA4 property id if the account has several"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "AEO agent: AI traffic by page",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "_meta": {
+        "securitySchemes": [
+          {
+            "type": "oauth2",
+            "scopes": [
+              "mcp.read"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "traffic_prompts",
+      "title": "AEO agent: questions from my traffic",
+      "description": "AEO agent (paid, needs Google Analytics connected): buyer questions to track, written from the user's real GA4 and Search Console traffic (pages with AI visits and popular pages without). Once a day.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "property_id": {
+            "type": "string"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "AEO agent: questions from my traffic",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "_meta": {
+        "securitySchemes": [
+          {
+            "type": "oauth2",
+            "scopes": [
+              "mcp.read"
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "version": "3.0.0"
+}
