@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "sellonllm-aeo": {
+      "type": "http",
+      "url": "https://www.sellonllm.com/api/mcp-ai-visibility"
+    }
+  }
+}

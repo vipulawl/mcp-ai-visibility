@@ -5,6 +5,18 @@ description: Research a website's business context and run realistic AI search v
 
 # SellOnLLM AI Visibility MCP — Skill
 
+## If the user has the SellOnLLM AEO agent (signed in, paid or trial plan)
+
+Prefer the agent tools: they answer from the user's own weekly tracking instead of a one-off check.
+- "How are we doing?" → `agent_status`; "what changed / why did we drop?" → `what_changed`
+- One question over time → `prompt_history`; who AI names instead → `competitor_report`
+- What competitors changed and whether it worked → `competitor_changes` (4-week window; timing, not proof)
+- Fixes → `list_fixes`, then `review_fix` (applied / dismissed with a reason / reopen). Show the fix content and ask before marking anything.
+- Tracked questions and competitors → `list_tracking`, `update_tracking` (confirm before removing)
+- After publishing a fix → `recheck_my_pages`; run everything now → `run_check_now` (once a day)
+- Google Analytics → `ai_traffic_pages`, `traffic_prompts`
+If a tool returns a sign-in or plan message, pass it on as is.
+
 ## What this MCP does
 
 Hosted connector at `https://www.sellonllm.com/api/mcp-ai-visibility`.

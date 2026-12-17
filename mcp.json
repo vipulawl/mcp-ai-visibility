@@ -1,0 +1,9 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.1.0/mcp.schema.json",
+  "mcpServers": {
+    "sellonllm-aeo": {
+      "type": "streamable-http",
+      "url": "https://www.sellonllm.com/api/mcp-ai-visibility"
+    }
+  }
+}
