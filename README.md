@@ -27,6 +27,7 @@ This repository is the **public documentation and community surface** for the **
 3. [Using the skill (for best results)](#using-the-skill-for-best-results)
 4. [What you get in practice](#what-you-get-in-practice)
 5. [Quick start (Claude.ai)](#quick-start-claudeai)
+   - [Install in VS Code (GitHub Copilot)](#install-in-vs-code-github-copilot)
 6. [Perplexity API key (BYOK)](#perplexity-api-key-byok)
 7. [Built-in prompts (`/` menu)](#built-in-prompts--menu)
 8. [Tools reference](#tools-reference)
@@ -126,6 +127,33 @@ After you [connect the MCP](#quick-start-claudeai), you can ask Claude to:
 **Claude Desktop** — see [`docs/ADVANCED.md`](docs/ADVANCED.md) for `mcp-remote` JSON.
 
 ---
+
+## Install in VS Code (GitHub Copilot)
+
+Copilot agent mode in VS Code connects to the hosted server directly; nothing to install or run.
+
+**One command** (VS Code 1.101+):
+
+```bash
+code --add-mcp '{"name":"sellonllm-ai-visibility","type":"http","url":"https://www.sellonllm.com/api/mcp-ai-visibility"}'
+```
+
+**Or add it to `.vscode/mcp.json`** (this workspace) or your user `mcp.json` (*MCP: Open User Configuration*):
+
+```json
+{
+  "servers": {
+    "sellonllm-ai-visibility": {
+      "type": "http",
+      "url": "https://www.sellonllm.com/api/mcp-ai-visibility"
+    }
+  }
+}
+```
+
+Then open Copilot Chat, switch to **Agent** mode and pick the SellOnLLM tools from the tools menu. Free tools (AEO scans) work without signing in; sign in when VS Code prompts you to use the AEO agent plan.
+
+Same URL works in Cursor, Claude, ChatGPT and any client that supports remote (Streamable HTTP) MCP servers.
 
 ## Perplexity API key (BYOK)
 
